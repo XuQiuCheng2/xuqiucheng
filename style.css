@@ -1,0 +1,100 @@
+/* 版式参考 Take Ninagawa：白底、黑字、灰色导航、细线分段、三列作品图；点缀色取自原网站的红绿蓝 */
+:root{--ink:#000;--mute:#9c9c9c;--line:#c2c2c2;--bg:#fff;--red:#e0504f;--green:#6cae3f;--blue:#2647ff}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.75 Arial,"Helvetica Neue","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","PingFang SC",sans-serif;letter-spacing:.02em;overflow-x:clip}
+body.drawing{user-select:none;-webkit-user-select:none;cursor:crosshair}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;letter-spacing:inherit}
+img{display:block;max-width:100%}
+ul{list-style:none}
+.sans{font-family:"Open Sans",sans-serif}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 40px 0 40px;flex-wrap:wrap}
+.logo .zh{letter-spacing:.08em;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;text-transform:none;margin-right:.3em}
+.logo{font-family:"Josefin Sans","Open Sans",sans-serif;font-size:30px;letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.nav{display:flex;gap:28px;align-items:center;font-family:"Open Sans",sans-serif;font-size:16px;letter-spacing:.06em;flex-wrap:wrap}
+.nav a,.lang button{color:var(--mute);transition:color .2s}
+.nav a:hover,.lang button:hover,.lang button.on{color:var(--ink)}
+.lang{display:flex;gap:12px;font-size:13px;letter-spacing:.08em}
+.lang button.on{box-shadow:0 2px 0 var(--red)}
+
+main{max-width:1240px;margin:0 auto;padding:0 40px}
+.pagehead{display:flex;align-items:baseline;gap:34px;flex-wrap:wrap;margin:72px 0 90px}
+.pagehead h1{font-size:19px;font-weight:400;letter-spacing:.03em}
+.pagehead h1 .en{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.subnav{display:flex;gap:30px;font-family:"Open Sans",sans-serif;font-size:14px;letter-spacing:.04em}
+.subnav button{color:var(--mute)}
+.subnav button:hover{color:var(--ink)}
+
+.homegap{height:90px}
+@media (max-width:640px){.homegap{height:44px}}
+.sec{margin-bottom:96px;scroll-margin-top:24px}
+.sec-title{font-family:"Open Sans",sans-serif;font-weight:400;font-size:17px;letter-spacing:.04em;padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:24px}
+
+/* 作品一览：三列，3:2 裁切，下方「作品名, 年份」 */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:58px 60px}
+.card .ph{aspect-ratio:3/2;overflow:hidden;background:#f2f2f2}
+.card img{width:100%;height:100%;object-fit:cover;transition:opacity .3s}
+.card:hover img{opacity:.8}
+.cap{margin-top:16px;font-size:14px;line-height:1.5}
+.grid li:nth-child(3n+1) .card:hover .cap{color:var(--red)}
+.grid li:nth-child(3n+2) .card:hover .cap{color:var(--green)}
+.grid li:nth-child(3n) .card:hover .cap{color:var(--blue)}
+
+/* 作品页 */
+.split{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px}
+.video{position:relative;aspect-ratio:16/9;background:#ddd}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.thumbs button{display:block;width:100%;aspect-ratio:1;overflow:hidden;background:#f2f2f2}
+.thumbs img{width:100%;height:100%;object-fit:cover;transition:opacity .3s}
+.thumbs button:hover img{opacity:.8}
+.info{max-width:1000px}
+.st{margin-bottom:40px}
+.st h4{font-weight:400;font-size:12px;color:var(--mute);margin-bottom:6px}
+.st p{margin-bottom:.9em;white-space:pre-line}
+.meta{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 20px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+.meta dt{color:var(--mute)}
+.meta li{margin-bottom:2px}
+
+/* 略历 */
+.cv{max-width:1000px}
+.cv h3{font-weight:400;font-size:12px;color:var(--mute);margin:28px 0 8px}
+.cv h3:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px}
+.contact p{font-size:14px;margin-bottom:12px}
+.contact a{display:inline-flex;align-items:center;gap:10px;transition:color .2s}
+.contact a span{border-bottom:1px solid transparent}
+.contact a:hover{color:var(--blue)}
+.contact a:hover span{border-color:currentColor}
+.contact svg{flex:none}
+
+.foot{border-top:1px solid var(--line);margin-top:40px;padding:36px 0 46px;font-size:12px}
+.foot .inner{max-width:1240px;margin:0 auto;padding:0 40px;display:grid;gap:10px}
+.fname{font-family:"Open Sans",sans-serif;font-size:15px}
+.hint{color:var(--mute)}
+.hint button{color:var(--mute);text-decoration:underline;margin-left:8px}
+.hint button:hover{color:var(--ink)}
+.copy{color:var(--mute)}
+
+#totop{position:fixed;right:40px;bottom:30px;color:#777;z-index:60}
+#totop:hover{color:var(--ink)}
+#lightbox{position:fixed;inset:0;background:rgba(255,255,255,.97);z-index:70;display:flex;align-items:center;justify-content:center;padding:40px 70px;cursor:zoom-out}
+#lightbox[hidden]{display:none}
+#lightbox img{max-width:100%;max-height:100%;object-fit:contain}
+#lightbox button{position:absolute;top:50%;transform:translateY(-50%);font-size:44px;color:var(--mute);padding:10px 18px}
+#lightbox .prev{left:10px}#lightbox .next{right:10px}
+#lightbox button:hover{color:var(--ink)}
+
+#paint,#trail{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50}
+
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}.thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){
+  .top{padding:20px 20px 0}.logo .zh{letter-spacing:.08em;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;text-transform:none;margin-right:.3em}
+.logo{font-size:22px}.nav{gap:18px;font-size:14px;width:100%}
+  main{padding:0 20px}.foot .inner{padding:0 20px}
+  .pagehead{margin:40px 0 50px;gap:14px 24px}
+  .grid{grid-template-columns:1fr}
+  .split,.meta{grid-template-columns:1fr}
+  #totop{right:16px;bottom:16px}
+}

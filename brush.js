@@ -1,0 +1,110 @@
+// 互动笔触：鼠标滑过留下会慢慢消失的随机亮色痕迹；按住拖动则留下一幅画（每个页面各自保留，可清除）
+(function(){
+  const COLORS=["#e0504f","#6cae3f","#2647ff","#ffcc00","#ff4fa3","#00b3c7","#ff7a1a","#8a4dff"];
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  const pick=prev=>{let c;do{c=COLORS[Math.floor(Math.random()*COLORS.length)];}while(c===prev);return c;};
+  const trailC=document.getElementById('trail'), paintC=document.getElementById('paint');
+  const tx=trailC.getContext('2d'), px=paintC.getContext('2d');
+  let W,H,dpr;
+  function size(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+    for(const c of [trailC,paintC]){c.width=W*dpr;c.height=H*dpr;}
+    tx.setTransform(dpr,0,0,dpr,0,0);px.setTransform(dpr,0,0,dpr,0,0);redrawPaint();}
+  // 一笔 = 若干根“刷毛”，每根有固定偏移和透明度，画出来像随手的笔触
+  function newStroke(color,base){
+    const bristles=[];
+    const n=12; for(let i=0;i<n;i++) bristles.push({o:(rand(-.5,.5)+rand(-.5,.5)),w:rand(.25,.8),a:rand(.25,.8)});
+    return {color,base,bristles,pts:[]};
+  }
+  // 每根刷毛画成一条连续路径（不分段），避免一节一节的珠子感；速度快时刷毛收拢变细
+  function path(ctx,s,pts,alpha,ox,oy){
+    if(pts.length<2) return;
+    ctx.strokeStyle=s.color;ctx.lineCap='round';ctx.lineJoin='round';
+    for(const br of s.bristles){
+      ctx.globalAlpha=br.a*alpha;ctx.lineWidth=Math.max(.8,s.base*br.w*.55);
+      ctx.beginPath();
+      for(let i=0;i<pts.length;i++){
+        const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
+        const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+        const off=br.o*s.base*pts[i].p, x=pts[i].x-dy/len*off-ox, y=pts[i].y+dx/len*off-oy;
+        if(i===0) ctx.moveTo(x,y);
+        else{const pm=pts[i-1];const px_=(pm.x-dy/len*off-ox+x)/2,py_=(pm.y+dx/len*off-oy+y)/2;ctx.quadraticCurveTo(px_,py_,x,y);}
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  // 速度越快笔越细，像真的笔
+  const pressure=(v)=>Math.max(.25,Math.min(1.2,1.3-v/40));
+
+  // ---- 痕迹（会消失）----
+  // 每一笔痕迹在 5–10 秒之间随机消失
+  const lifeOf=s=>s.life; let trail=[], trailStroke=null, lastMove=0, lastColor=null;
+  // ---- 绘画（保留，按页面分开，坐标存页面坐标以便随滚动移动）----
+  const paintings={}; let page=location.hash||'#/', cur=null, down=false, last=null;
+  const strokes=()=>paintings[page]||(paintings[page]=[]);
+
+  function redrawPaint(){
+    px.clearRect(0,0,W,H);px.globalCompositeOperation='multiply';
+    const ox=scrollX,oy=scrollY;
+    for(const s of strokes()) path(px,s,s.pts,1,ox,oy);
+    px.globalCompositeOperation='source-over';
+  }
+  // 链接上也能画：拖动超过几像素才算作画，并取消这次点击
+const interactive=el=>el.closest('button,input,textarea,select,iframe,video');
+  let moved=0, suppressClick=false;
+  addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false;}},true);
+  addEventListener('dragstart',e=>e.preventDefault());
+
+  addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'&&!down) return;
+    const now=performance.now();
+    if(down&&cur){
+      const p={x:e.clientX+scrollX,y:e.clientY+scrollY};
+      const v=Math.hypot(p.x-last.x,p.y-last.y); if(v<1.5) return;
+      p.p=pressure(v); cur.pts.push(p); moved+=v; if(moved>6) suppressClick=true;
+      redrawPaint();
+      last=p; return;
+    }
+    // 停顿后重新移动，或画了一段时间，就换一个随机颜色
+    if(!trailStroke||now-lastMove>350||trailStroke.pts.length>60){
+      lastColor=pick(lastColor); trailStroke=newStroke(lastColor,rand(6,14)); trailStroke.life=rand(5000,10000); trail.push(trailStroke);
+    }
+    const prev=trailStroke.pts[trailStroke.pts.length-1];
+    const p={x:e.clientX,y:e.clientY,t:now};
+    p.p=prev?pressure(Math.hypot(p.x-prev.x,p.y-prev.y)):.6;
+    trailStroke.pts.push(p); lastMove=now;
+  },{passive:true});
+
+  addEventListener('pointerdown',e=>{
+    if(e.button!==0||e.pointerType==='touch'||interactive(e.target)) return;
+    down=true; moved=0; suppressClick=false; document.body.classList.add('drawing');
+    cur=newStroke(pick(lastColor),rand(10,22)); lastColor=cur.color;
+    last={x:e.clientX+scrollX,y:e.clientY+scrollY,p:.8}; cur.pts.push(last); strokes().push(cur);
+  });
+  const up=()=>{down=false;cur=null;setTimeout(()=>suppressClick=false,0);document.body.classList.remove('drawing');};
+  addEventListener('pointerup',up); addEventListener('pointercancel',up); addEventListener('blur',up);
+  addEventListener('scroll',redrawPaint,{passive:true});
+  addEventListener('resize',size);
+  addEventListener('pagechange',()=>{page=location.hash||'#/';redrawPaint();});
+  // 清除全部笔触（所有页面的绘画 + 正在消失的痕迹）：点「清除」或按 Delete / Backspace
+  function clearAll(){for(const k in paintings) paintings[k]=[]; trail=[]; trailStroke=null; redrawPaint();}
+  document.getElementById('clear').onclick=clearAll;
+  addEventListener('keydown',e=>{
+    if(e.key!=='Delete'&&e.key!=='Backspace') return;
+    if(e.target.closest&&e.target.closest('input,textarea,[contenteditable]')) return;
+    e.preventDefault(); clearAll();
+  });
+
+  function frame(){
+    const now=performance.now();
+    tx.clearRect(0,0,W,H);
+    trail=trail.filter(s=>{s.pts=s.pts.filter(p=>now-p.t<s.life);return s.pts.length>0||s===trailStroke;});
+    // 痕迹分成小段，每段按年龄淡出
+    for(const s of trail) for(let i=0;i<s.pts.length-1;i+=4){
+      const chunk=s.pts.slice(i,i+6), age=(now-chunk[chunk.length-1].t)/s.life;
+      path(tx,s,chunk,Math.max(0,1-age)*.9,0,0);
+    }
+    requestAnimationFrame(frame);
+  }
+  size();requestAnimationFrame(frame);
+})();
