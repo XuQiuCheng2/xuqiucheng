@@ -23,6 +23,8 @@ button:disabled{color:#888}
 .entry{margin:14px 0}
 .entry b{display:block}
 .entry p{margin:4px 0;white-space:pre-line}
+.entry button{font-size:13px;padding:1px 8px;margin:0 0 0 6px}
+.ask{font-weight:normal;color:#c00}
 .blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
 </style>
 </head>
@@ -53,7 +55,7 @@ button:disabled{color:#888}
 <div id="status"></div>
 
 <hr>
-<p><b>最近の Word</b></p>
+<p><b>これまでの Word</b></p>
 <div id="recent" class="small">読み込み中<span class="blink">_</span></div>
 <hr>
 <p class="small">反映まで約1分。<a href="#" id="forget">この端末の鍵を忘れる</a></p>
@@ -77,12 +79,53 @@ $('savekey').onclick=()=>{const k=$('key').value.trim(); if(!k){status('鍵が�
 $('forget').onclick=e=>{e.preventDefault(); setKey(''); showKeybox(); status('この端末の鍵を消しました');};
 $('clearbtn').onclick=()=>{ $('title').value=''; $('body').value=''; for(const id of ['title','body']) try{localStorage.removeItem('xqc_draft_'+id)}catch(e){} };
 
-function parse(md){ return md.split(/^## /m).map(s=>s.trim()).filter(Boolean).map(b=>{const [h,...r]=b.split('\n');return {h:h.trim(),t:r.join('\n').trim()};}); }
+// word.md を「## 」ごとのかたまりに分ける（元の文字はそのまま保つ）
+function blocks(md){ return md.split(/^(?=## )/m).filter(b=>b.trim().startsWith('## ')); }
 function showRecent(md){
-  const list=parse(md).slice(0,5);
+  const list=blocks(md);
   const box=$('recent'); box.textContent='';
   if(!list.length){box.textContent='まだありません';return;}
-  for(const e of list){const d=document.createElement('div');d.className='entry';const b=document.createElement('b');b.textContent=e.h;const p=document.createElement('p');p.textContent=e.t.length>140?e.t.slice(0,140)+'…':e.t;d.append(b,p);box.append(d);}
+  list.forEach(raw=>{
+    const [h,...r]=raw.replace(/^## /,'').split('\n'); const t=r.join('\n').trim();
+    const d=document.createElement('div');d.className='entry';
+    const b=document.createElement('b');b.textContent=h.trim()+' ';
+    const del=document.createElement('button');del.type='button';del.className='del';del.textContent='削除';
+    const ask=document.createElement('span');ask.className='ask';ask.hidden=true;
+    ask.append('本当に消しますか？ ');
+    const yes=document.createElement('button');yes.type='button';yes.textContent='はい、消す';
+    const no=document.createElement('button');no.type='button';no.textContent='やめる';
+    ask.append(yes,no);
+    del.onclick=()=>{ask.hidden=false;del.hidden=true;};
+    no.onclick=()=>{ask.hidden=true;del.hidden=false;};
+    yes.onclick=()=>remove(raw,h.trim());
+    b.append(del,ask);
+    const p=document.createElement('p');p.textContent=t.length>140?t.slice(0,140)+'…':t;
+    d.append(b,p);box.append(d);
+  });
+}
+const headers=key=>({Authorization:'Bearer '+key,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+async function load(key){
+  const r=await fetch(API+'?ref=main',{headers:headers(key),cache:'no-store'});
+  if(r.status===401){setKey('');showKeybox();throw new Error('鍵が正しくないか、期限切れです。もう一度入れてください。');}
+  if(!r.ok) throw new Error('読み込み失敗 ('+r.status+')');
+  const cur=await r.json(); return {sha:cur.sha, md:b64dec(cur.content||'')};
+}
+async function save(key,md,sha,message){
+  const w=await fetch(API,{method:'PUT',headers:headers(key),body:JSON.stringify({message,content:b64enc(md),sha,branch:'main'})});
+  if(w.status===403||w.status===404) throw new Error('この鍵には書き込み権限がありません ('+w.status+')');
+  if(!w.ok) throw new Error('保存失敗 ('+w.status+')');
+}
+async function remove(raw,head){
+  const key=getKey(); if(!key){showKeybox(); status('先に鍵を入れてください','ng'); return;}
+  status('削除中…');
+  try{
+    const {sha,md}=await load(key);
+    const list=blocks(md), i=list.findIndex(b=>b.trim()===raw.trim());
+    if(i<0) throw new Error('見つかりませんでした。ページを再読み込みしてください。');
+    list.splice(i,1); const out=list.join('');
+    await save(key,out,sha,'Word 削除: '+head);
+    status('削除しました。約1分でサイトからも消えます。','ok'); showRecent(out);
+  }catch(err){ status(err.message||'エラー','ng'); }
 }
 fetch('/word.md?'+Date.now()).then(r=>r.ok?r.text():'').then(showRecent).catch(()=>{$('recent').textContent='読み込めませんでした';});
 
@@ -93,16 +136,10 @@ $('f').addEventListener('submit',async e=>{
   const head=[$('date').value.trim(),$('title').value.trim()].filter(Boolean).join(' ')||today();
   const entry=`## ${head}\n\n${body.replace(/\r\n/g,'\n')}\n`;
   $('send').disabled=true; status('送信中…');
-  const h={Authorization:'Bearer '+key,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   try{
-    const r=await fetch(API+'?ref=main',{headers:h,cache:'no-store'});
-    if(r.status===401){setKey('');showKeybox();throw new Error('鍵が正しくないか、期限切れです。もう一度入れてください。');}
-    if(!r.ok) throw new Error('読み込み失敗 ('+r.status+')');
-    const cur=await r.json(); const old=b64dec(cur.content||'');
+    const {sha,md:old}=await load(key);
     const md=entry+'\n'+old;
-    const w=await fetch(API,{method:'PUT',headers:h,body:JSON.stringify({message:'Word: '+head,content:b64enc(md),sha:cur.sha,branch:'main'})});
-    if(w.status===403||w.status===404) throw new Error('この鍵には書き込み権限がありません ('+w.status+')');
-    if(!w.ok) throw new Error('保存失敗 ('+w.status+')');
+    await save(key,md,sha,'Word: '+head);
     status('発表しました！ 約1分でサイトに出ます。','ok');
     $('clearbtn').click(); $('date').value=today(); showRecent(md);
   }catch(err){ status(err.message||'エラー','ng'); }
