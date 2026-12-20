@@ -2,6 +2,8 @@
 (function(){
   const COLORS=["#e0504f","#6cae3f","#2647ff","#ffcc00","#ff4fa3","#00b3c7","#ff7a1a","#8a4dff"];
   const rand=(a,b)=>a+Math.random()*(b-a);
+  // 笔触浓淡：数值越小越淡（文字是重点，所以调淡）
+  const TRAIL_ALPHA=.5, PAINT_ALPHA=.6;
   const pick=prev=>{let c;do{c=COLORS[Math.floor(Math.random()*COLORS.length)];}while(c===prev);return c;};
   const trailC=document.getElementById('trail'), paintC=document.getElementById('paint');
   const tx=trailC.getContext('2d'), px=paintC.getContext('2d');
@@ -46,7 +48,7 @@
   function redrawPaint(){
     px.clearRect(0,0,W,H);px.globalCompositeOperation='multiply';
     const ox=scrollX,oy=scrollY;
-    for(const s of strokes()) path(px,s,s.pts,1,ox,oy);
+    for(const s of strokes()) path(px,s,s.pts,PAINT_ALPHA,ox,oy);
     px.globalCompositeOperation='source-over';
   }
   // 链接上也能画：拖动超过几像素才算作画，并取消这次点击
@@ -67,7 +69,7 @@ const interactive=el=>el.closest('button,input,textarea,select,iframe,video');
     }
     // 停顿后重新移动，或画了一段时间，就换一个随机颜色
     if(!trailStroke||now-lastMove>350||trailStroke.pts.length>60){
-      lastColor=pick(lastColor); trailStroke=newStroke(lastColor,rand(6,14)); trailStroke.life=rand(5000,10000); trail.push(trailStroke);
+      lastColor=pick(lastColor); trailStroke=newStroke(lastColor,rand(3.5,8)); trailStroke.life=rand(5000,10000); trail.push(trailStroke);
     }
     const prev=trailStroke.pts[trailStroke.pts.length-1];
     const p={x:e.clientX,y:e.clientY,t:now};
@@ -78,7 +80,7 @@ const interactive=el=>el.closest('button,input,textarea,select,iframe,video');
   addEventListener('pointerdown',e=>{
     if(e.button!==0||e.pointerType==='touch'||interactive(e.target)) return;
     down=true; moved=0; suppressClick=false; document.body.classList.add('drawing');
-    cur=newStroke(pick(lastColor),rand(10,22)); lastColor=cur.color;
+    cur=newStroke(pick(lastColor),rand(6,13)); lastColor=cur.color;
     last={x:e.clientX+scrollX,y:e.clientY+scrollY,p:.8}; cur.pts.push(last); strokes().push(cur);
   });
   const up=()=>{down=false;cur=null;setTimeout(()=>suppressClick=false,0);document.body.classList.remove('drawing');};
@@ -102,7 +104,7 @@ const interactive=el=>el.closest('button,input,textarea,select,iframe,video');
     // 痕迹分成小段，每段按年龄淡出
     for(const s of trail) for(let i=0;i<s.pts.length-1;i+=4){
       const chunk=s.pts.slice(i,i+6), age=(now-chunk[chunk.length-1].t)/s.life;
-      path(tx,s,chunk,Math.max(0,1-age)*.9,0,0);
+      path(tx,s,chunk,Math.max(0,1-age)*TRAIL_ALPHA,0,0);
     }
     requestAnimationFrame(frame);
   }
