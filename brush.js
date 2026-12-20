@@ -3,7 +3,7 @@
   const COLORS=["#e0504f","#6cae3f","#2647ff","#ffcc00","#ff4fa3","#00b3c7","#ff7a1a","#8a4dff"];
   const rand=(a,b)=>a+Math.random()*(b-a);
   // 笔触浓淡：数值越小越淡（文字是重点，所以调淡）
-  const TRAIL_ALPHA=.5, PAINT_ALPHA=.6;
+  const TRAIL_ALPHA=.38, PAINT_ALPHA=.48;
   const pick=prev=>{let c;do{c=COLORS[Math.floor(Math.random()*COLORS.length)];}while(c===prev);return c;};
   const trailC=document.getElementById('trail'), paintC=document.getElementById('paint');
   const tx=trailC.getContext('2d'), px=paintC.getContext('2d');
@@ -39,7 +39,7 @@
   const pressure=(v)=>Math.max(.25,Math.min(1.2,1.3-v/40));
 
   // ---- 痕迹（会消失）----
-  // 每一笔痕迹在 5–10 秒之间随机消失
+  // 每一笔痕迹在 3–5 秒之间随机消失
   const lifeOf=s=>s.life; let trail=[], trailStroke=null, lastMove=0, lastColor=null;
   // ---- 绘画（保留，按页面分开，坐标存页面坐标以便随滚动移动）----
   const paintings={}; let page=location.hash||'#/', cur=null, down=false, last=null;
@@ -69,7 +69,7 @@ const interactive=el=>el.closest('button,input,textarea,select,iframe,video');
     }
     // 停顿后重新移动，或画了一段时间，就换一个随机颜色
     if(!trailStroke||now-lastMove>350||trailStroke.pts.length>60){
-      lastColor=pick(lastColor); trailStroke=newStroke(lastColor,rand(3.5,8)); trailStroke.life=rand(5000,10000); trail.push(trailStroke);
+      lastColor=pick(lastColor); trailStroke=newStroke(lastColor,rand(3.5,8)); trailStroke.life=rand(3000,5000); trail.push(trailStroke);
     }
     const prev=trailStroke.pts[trailStroke.pts.length-1];
     const p={x:e.clientX,y:e.clientY,t:now};
