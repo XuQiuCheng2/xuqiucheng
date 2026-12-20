@@ -33,10 +33,22 @@
     return `<section class="page cv"><h2 class="label">${L(UI.cv)}</h2><p class="bio">${esc(L(S.bio))}</p>
       <h3>${L(UI.edu)}</h3>${rows(S.edu)}<h3>${L(UI.sel)}</h3>${rows(S.cv)}</section>`;
   }
+  // Word：读 word.md（可以在 GitHub 网页上直接编辑，保存后自动上线）
+  // 写法：每篇以「## 日期 标题」开头，下面写正文，段落之间空一行；新的写在最上面
+  let wordCache=null;
+  function parseWord(md){
+    return md.split(/^## /m).map(s=>s.trim()).filter(Boolean).map(block=>{
+      const [head,...rest]=block.split('\n'); const m=head.trim().match(/^([0-9][0-9./-]*)\s*(.*)$/);
+      return {date:m?m[1]:'', title:m?m[2]:head.trim(), paras:rest.join('\n').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean)};
+    });
+  }
   function word(){
-    const list=(S.words||[]).map(w=>{
-      const body=w.text?LANGS.filter(k=>w.text[k]).map(k=>`<div class="st" lang="${k==='zh'?'zh-Hans':k}">${w.text[k].split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join(''):'';
-      return `<article class="post"><p class="date">${esc(w.date)}</p><h3>${esc(w.title)}</h3>${body}${w.note?`<p class="note">${esc(L(w.note))}</p>`:''}</article>`;}).join('');
+    if(wordCache===null){
+      wordCache=false;
+      fetch('word.md?'+Date.now()).then(r=>r.ok?r.text():Promise.reject()).then(t=>{wordCache=parseWord(t);}).catch(()=>{wordCache=[];}).finally(()=>{ if(/^#\/?word/.test(location.hash)) render(); });
+      return `<section class="page words"><h2 class="label">Word</h2></section>`;
+    }
+    const list=(wordCache||[]).map(w=>`<article class="post">${w.date?`<p class="date">${esc(w.date)}</p>`:''}${w.title?`<h3>${esc(w.title)}</h3>`:''}<div class="st">${w.paras.map(p=>`<p>${esc(p)}</p>`).join('')}</div></article>`).join('');
     return `<section class="page words"><h2 class="label">Word</h2>${list}</section>`;
   }
   function contact(){ return `<section class="page"><h2 class="label">${L(UI.contact)}</h2>${contactHTML()}</section>`; }
