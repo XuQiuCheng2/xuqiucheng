@@ -15,7 +15,7 @@ Whenever we speak a language that is not our mother tongue, we become a little b
 
 说一门不是母语的语言时，我们总会变成一点点“外星人”。一方面是说不好的焦急，另一方面也有从意义的重量中解放出来的瞬间。这个工作坊以这种两义的感受为出发点，由每位参与者用自己的方式，探索语言与身体之间发生着什么。无需戏剧经验。`) } },
 
-  "ripples": { img: ["ripples-main.jpg","ripples-pf01.jpg","ripples-pf02.jpg","ripples-pf03.jpg","ripples-pf04.jpg","ripples-pf05.jpg","ripples-pf07.jpg","ripples-pf08.jpg"],
+  "ripples": { img: ["ripples-p01.jpg", "ripples-p02.jpg", "ripples-p03.jpg", "ripples-p04.jpg", "ripples-p05.jpg", "ripples-p06.jpg", "ripples-p07.jpg", "ripples-p08.jpg", "ripples-p09.jpg", "ripples-p10.jpg", "ripples-p11.jpg", "ripples-p12.jpg", "ripples-p13.jpg", "ripples-p14.jpg", "ripples-p15.jpg", "ripples-p16.jpg", "ripples-p17.jpg"],
     credits: { en: "Direction, script, editing, character design, modeling, motion capture: Xu Qiu Cheng / Ending song: Koki Sakakihara / Sound design & mixing: Ho Tsz Yeung / English translation: Robert Zetzsche", ja: "監督・脚本・編集・キャラクターデザイン・モデリング・モーションキャプチャー：徐秋成　エンディングソング：Koki Sakakihara　サウンドデザイン・ミキシング：Ho Tsz Yeung　英訳：Robert Zetzsche", zh: "导演・编剧・剪辑・角色设计・建模・动作捕捉：徐秋成　片尾曲：Koki Sakakihara　声音设计・混音：Ho Tsz Yeung　英译：Robert Zetzsche" },
     st: {
       en: P(`This video work takes “postmemory” as its theme and was made with a game engine.
@@ -34,7 +34,7 @@ Eight years since I came to Japan. When I first spoke Japanese, I felt the const
 
 来日本八年。刚开始说日语时，我一方面感到无法充分传达自己想法和情感的不自由，另一方面也感到某种“自由”。那种自由，大概正是因为不懂词语的意义与深度而产生的“想象的自由”。某种意义上，我或许用自己的想象力造出了可以称为虚拟空间的东西。在那样的空间里，我不断思考来到这里之前之前之前的事，以及之后之后之后的事。不是我所感受到的线性时间，而是反复、错乱、交叉、有时层层叠合的时间——许多现实也这样存在着。我一边回想这些，一边写下了你此刻正在读的这段文字。`) } },
 
-  "pale-blue-dot": { img: ["pbd-pf01.jpg","pbd-pf02.jpg","pbd-pf03.jpg","pbd-pf04.jpg"], video: "bYJyb-0Fnwk",
+  "pale-blue-dot": { img: ["pbd-p01.jpg", "pbd-p02.jpg", "pbd-p03.jpg", "pbd-p04.jpg"], video: "bYJyb-0Fnwk",
     st: {
       en: P(`A video work made for Tokyo University of the Arts’ G7 theme “World Peace.” Using a game engine, it simulates the experience of death: my avatar is shot in a digital world and my soul drifts into space.
 
@@ -52,7 +52,7 @@ Memory is suppressed by “rituals” that have become so habitual we can no lon
 
 记忆被某种早已成为习惯、甚至无法察觉的“仪式”所压抑，我们常常因此成为局外人。真诚地面对自己，才能感受到自己。这种感受让我想起第一次看到那张暗淡蓝点照片的时候。`) } },
 
-  "dreaming-saitama": { img: ["saitama-pf01.jpg","saitama-pf02.jpg"],
+  "dreaming-saitama": { img: ["saitama-p01.jpg", "saitama-p02.jpg"],
     st: {
       en: P(`In a commuter town built for everyday living, the most important thing is sleep.
 
@@ -70,7 +70,7 @@ The work is divided into four stages according to the depth of sleep. Each stage
 
 作品按睡眠的深度分为四个阶段，分别与代表埼玉的盆栽、人偶、漫画、铁路相连，表现只存在于梦中的趣味与大胆。`) } },
 
-  "spaceship-in-between": { img: ["spaceship-pf01.jpg","spaceship-pf02.jpg","spaceship-pf03.jpg","spaceship-pf04.jpg","spaceship-pf05.jpg","spaceship-pf06.jpg"],
+  "spaceship-in-between": { img: ["spaceship-p01.jpg", "spaceship-p02.jpg", "spaceship-p03.jpg", "spaceship-p04.jpg", "spaceship-p05.jpg", "spaceship-p06.jpg", "spaceship-p07.jpg"],
     st: {
       en: P(`The future of “theatre and language” opened up by creating with actors whose first language is not Japanese. A yet-unseen SF theatre piece where many realities intersect.
 
@@ -88,7 +88,7 @@ To accomplish a crucial mission, the spaceship In-Between drifts through space c
 
 《宇宙飞船「In-Between 号」的窗》与许多人听到“由母语不是日语的演员用日语演出的戏剧”时所想象的样子、形态和作用都截然不同。（冈田利规，引自官网）`) } },
 
-  "burning-with-heart": { img: ["burning-pf01.jpg","burning-pf02.jpg","burning-pf03.jpg","burning-pf04.jpg","burning-pf05.jpg"], video: "dX3MuhaP5nU",
+  "burning-with-heart": { img: ["burning-p01.jpg", "burning-p02.jpg", "burning-p03.jpg", "burning-p04.jpg", "burning-p05.jpg", "burning-p06.jpg", "burning-p07.jpg", "burning-p08.jpg", "burning-p09.jpg", "burning-p10.jpg", "burning-p11.jpg", "burning-p12.jpg", "burning-p13.jpg", "burning-p14.jpg", "burning-p15.jpg", "burning-p16.jpg", "burning-p17.jpg", "burning-p18.jpg"], video: "dX3MuhaP5nU",
     st: {
       en: P(`I picked several striking scenes from the many dreams I have recorded and made them into a single video.
 
@@ -106,7 +106,7 @@ The title “Burning with Heart” was inspired by an episode in Maxim Gorky’s
 
 标题《燃烧的心》的灵感来自苏联作家高尔基《伊则吉尔老婆子》中的一段插话。我想表达的是：想要帮助他人的愿望与无能为力的现实交织所产生的、自我牺牲的复杂心境。`) } },
 
-  "performance": { img: ["perf-pf01.jpg"],
+  "performance": { img: ["perf-p01.jpg", "perf-p02.jpg"],
     st: {
       en: P(`Made in Fuyuki Yamakawa’s performance art class, this piece explores the relationship between syllables I extracted from my hometown dialect and postures extracted from the body language of village grandmothers when they quarrel. Until I was 17 I lived in the countryside and spoke only dialect. When I went to Beijing I could not even speak Standard Chinese, and I felt the power and violence hidden in language.
 
@@ -124,7 +124,7 @@ I have been discriminated against for not speaking the standard language. Standa
 
 我因为不会说普通话而受过歧视。人们说普通话好，但我在方言里那些没有意志的、本能的音节中，感受到非常原始的力量，情绪的起伏也很清晰。有人觉得可怕，我却感到畅快，于是做了这个表演。`) } },
 
-  "journey-to-yomi": { img: ["yomi-pf01.jpg","yomi-pf02.jpg","yomi-pf03.jpg","yomi-pf04.jpg","yomi-pf06.jpg","yomi-pf07.jpg","yomi-pf08.jpg"],
+  "journey-to-yomi": { img: ["yomi-p01.jpg", "yomi-p02.jpg", "yomi-p03.jpg", "yomi-p04.jpg", "yomi-p05.jpg", "yomi-p06.jpg", "yomi-p07.jpg", "yomi-p08.jpg", "yomi-p09.jpg", "yomi-p10.jpg"],
     st: {
       en: P(`“Could our impression of death be the memory of being in the womb before we were born?”
 
@@ -148,7 +148,7 @@ Interpretations of death also reflect the politics, religion and society of each
 
 对死亡的诠释也反映了各个地区的政治、宗教等社会层面。作品将陪葬品式的立体雕塑与游戏引擎制作的影像结合，连接出生之前与死亡之后的世界，探究个人的存在与其所处环境之间的关系。`) } },
 
-  "boars-heart": { img: ["boar-pf01.jpg","boar-pf02.jpg","boar-pf03.jpg","boar-pf04.jpg","boar-pf05.jpg","boar-pf06.jpg"], video: "MTm8EeByZZs",
+  "boars-heart": { img: ["boar-p01.jpg", "boar-p02.jpg", "boar-p03.jpg", "boar-p04.jpg", "boar-p05.jpg", "boar-p06.jpg", "boar-p07.jpg", "boar-p08.jpg", "boar-p09.jpg", "boar-p10.jpg", "boar-p11.jpg", "boar-p12.jpg"], video: "MTm8EeByZZs",
     st: {
       en: P(`“While I was asleep, a boar tore open my chest and leapt out.”
 
@@ -166,7 +166,7 @@ The soul that leaves the body during sleep runs around the world of memories in 
 
 睡眠中离开身体的灵魂，在我脑中的记忆世界里四处奔跑，一个个碎片被某种力量整理、连接，成为梦。梦就是记忆，我们只能依据内心的动机，试图为记忆找到意义并加以整理。我想重现那些模糊的梦，于是做了这件作品。`) } },
 
-  "dream-at-dawn": { img: ["dream-pf01.jpg"], video: "HmycYmWQR4o",
+  "dream-at-dawn": { img: ["dream-p01.jpg", "dream-p02.jpg", "dream-p03.jpg", "dream-p04.jpg"], video: "HmycYmWQR4o",
     st: {
       en: P(`This work records countless moments of dreams and expresses their causes through paintings, drawings, sculpture and video.
 
@@ -184,7 +184,7 @@ I still sometimes have the dreams I had as a child. In the dream world, every re
 
 小时候做过的梦，现在偶尔还会梦到。在梦的世界里，隐藏在我内心的所有被压抑的行为和迫切的情感都涌了出来。通过用各种材料将其可视化，我直视自己曾经身处的环境。`) } },
 
-  "stuffed-animals": { img: ["stuffed-pf01.jpg","stuffed-pf02.jpg","stuffed-pf03.jpg","stuffed-pf04.jpg"], video: "1vYlBgoUMDw",
+  "stuffed-animals": { img: ["stuffed-p01.jpg", "stuffed-p02.jpg", "stuffed-p03.jpg", "stuffed-p04.jpg"], video: "1vYlBgoUMDw",
     st: {
       en: P(`People in vulnerable positions are constantly objectified. This stuffed animal, forcibly fitted with human feet, has come to hate humans. Traumatized by people, it runs away when anyone comes near.
 
@@ -202,7 +202,7 @@ Visitor comments:
 “想去摸它时，它宁可摔倒也要拒绝人类，看到这个样子，不知为何心里一阵难受。”
 “本该一声不吭、随时治愈人、肯定人、顺从人的毛绒玩具，让我觉得很像社会中的弱者。通过展示拒绝反应，这件作品让人意识到自己内心中‘对语言不通的人或比自己弱的人，按自己方便的方式去解读，或摆出看似正当的道理去强迫、苛待他们’的一面。”`) } },
 
-  "meisen-bitcoin": { img: ["meisen-pf01.jpg","meisen-pf02.jpg"],
+  "meisen-bitcoin": { img: ["meisen-p01.jpg", "meisen-p02.jpg"],
     st: {
       en: P(`“Through funerals, I sensed wishes for happiness and freedom in people’s thoughts about the afterlife.”
 
@@ -220,7 +220,7 @@ Joss money is sent to the afterlife through mysterious rituals of lighting candl
 
 冥币通过点蜡烛、放鞭炮等一系列神秘的仪式送往死后世界，而比特币则以复杂的加密技术为基础。这两种不同的方式，正显示了各自时代的特征与那个时代所追求的东西。`) } },
 
-  "picnic": { img: ["picnic-pf01.jpg","picnic-pf02.jpg","picnic-pf03.jpg","picnic-pf04.jpg","picnic-pf05.jpg","picnic-pf06.jpg"],
+  "picnic": { img: ["picnic-p01.jpg", "picnic-p02.jpg", "picnic-p03.jpg", "picnic-p04.jpg", "picnic-p05.jpg", "picnic-p06.jpg"],
     st: {
       en: P(`During a summer visit home, I went to the cities where my childhood friends work, lived with each of them for a few days, and experienced their workplaces firsthand. This video work came out of that.
 
