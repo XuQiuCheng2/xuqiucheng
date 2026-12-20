@@ -1,7 +1,7 @@
 // 作品与履历数据：网站从这里生成。以后改文字只改这个文件。
 // t = 标题（网站统一显示日文名 ja；en 作副标题）, m = 材料/媒介, size = 尺寸/时长, ex = 展览（逐条）, photo = 摄影署名, img = 图片（放 images/ 里）
 window.SITE = {
-  name: { en: "Xu Qiucheng", ja: "徐秋成", zh: "徐秋成" },
+  name: { en: "Xu Qiu Cheng", ja: "徐秋成", zh: "徐秋成" },
   works: [
     { id: "2026-001", year: 2026, slug: "aliens",
       t: { en: "Aliens Appear in Tokyo vol.1", ja: "東京に宇宙人があらわれる vol.1", zh: "東京に宇宙人があらわれる vol.1" },

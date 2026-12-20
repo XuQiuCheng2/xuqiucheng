@@ -3,7 +3,7 @@
 const P = s => s.trim();
 window.SITE.extra = {
   "aliens": { img: ["alien-main.jpg"],
-    credits: { en: "Theatre workshop, 2026.09.05–06, 14:00–17:00. Venue: Art Center BUG (directly connected to JR Tokyo Station Yaesu South Exit). Organized and led by Xu Qiucheng. Supported by the Kawamura Foundation for the Promotion of Culture and Arts.", ja: "演劇ワークショップ / 2026.09.05–06（土日）14:00–17:00　場所：アートセンターBUG（JR東京駅八重洲南口直結）　企画・進行：徐秋成　助成：一般財団法人 川村文化芸術振興財団", zh: "戏剧工作坊 / 2026.09.05–06（周六日）14:00–17:00　地点：Art Center BUG（JR 东京站八重洲南口直达）　策划・主持：徐秋成　资助：川村文化艺术振兴财团" },
+    credits: { en: "Theatre workshop, 2026.09.05–06, 14:00–17:00. Venue: Art Center BUG (directly connected to JR Tokyo Station Yaesu South Exit). Organized and led by Xu Qiu Cheng. Supported by the Kawamura Foundation for the Promotion of Culture and Arts.", ja: "演劇ワークショップ / 2026.09.05–06（土日）14:00–17:00　場所：アートセンターBUG（JR東京駅八重洲南口直結）　企画・進行：徐秋成　助成：一般財団法人 川村文化芸術振興財団", zh: "戏剧工作坊 / 2026.09.05–06（周六日）14:00–17:00　地点：Art Center BUG（JR 东京站八重洲南口直达）　策划・主持：徐秋成　资助：川村文化艺术振兴财团" },
     st: {
       en: P(`For everyone living in Japan whose first language is not Japanese: let us think together, through our own Japanese and our own bodies, about our own “Japan.”
 
@@ -16,7 +16,7 @@ Whenever we speak a language that is not our mother tongue, we become a little b
 说一门不是母语的语言时，我们总会变成一点点“外星人”。一方面是说不好的焦急，另一方面也有从意义的重量中解放出来的瞬间。这个工作坊以这种两义的感受为出发点，由每位参与者用自己的方式，探索语言与身体之间发生着什么。无需戏剧经验。`) } },
 
   "ripples": { img: ["ripples-main.jpg","ripples-01.jpg","ripples-02.jpg","ripples-doodle.jpg"],
-    credits: { en: "Direction, script, editing, character design, modeling, motion capture: Xu Qiucheng / Ending song: Koki Sakakihara / Sound design & mixing: Ho Tsz Yeung / English translation: Robert Zetzsche", ja: "監督・脚本・編集・キャラクターデザイン・モデリング・モーションキャプチャー：徐秋成　エンディングソング：Koki Sakakihara　サウンドデザイン・ミキシング：Ho Tsz Yeung　英訳：Robert Zetzsche", zh: "导演・编剧・剪辑・角色设计・建模・动作捕捉：徐秋成　片尾曲：Koki Sakakihara　声音设计・混音：Ho Tsz Yeung　英译：Robert Zetzsche" },
+    credits: { en: "Direction, script, editing, character design, modeling, motion capture: Xu Qiu Cheng / Ending song: Koki Sakakihara / Sound design & mixing: Ho Tsz Yeung / English translation: Robert Zetzsche", ja: "監督・脚本・編集・キャラクターデザイン・モデリング・モーションキャプチャー：徐秋成　エンディングソング：Koki Sakakihara　サウンドデザイン・ミキシング：Ho Tsz Yeung　英訳：Robert Zetzsche", zh: "导演・编剧・剪辑・角色设计・建模・动作捕捉：徐秋成　片尾曲：Koki Sakakihara　声音设计・混音：Ho Tsz Yeung　英译：Robert Zetzsche" },
     st: {
       en: P(`This video work takes “postmemory” as its theme and was made with a game engine.
 

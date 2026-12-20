@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>徐秋成 Xu Qiucheng</title>
+<title>徐秋成 Xu Qiu Cheng</title>
 <meta name="claude:search" content="Portfolio website of a Tokyo-based media artist in a white, gallery-style layout: works grid, CV and contact, with work pages for video, images and information in Japanese, English and Chinese. Moving the cursor leaves fading brush strokes in random bright colours; pressing and dragging paints on the page.">
-<meta name="description" content="徐秋成 Xu Qiucheng — メディアアーティスト、舞台俳優。Media artist and stage performer based in Tokyo.">
+<meta name="description" content="徐秋成 Xu Qiu Cheng — メディアアーティスト、舞台俳優。Media artist and stage performer based in Tokyo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -13,20 +13,20 @@
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#/"><span class="zh">徐秋成</span> Xu Qiucheng</a>
+  <a class="logo" href="#/"><span class="zh">徐秋成</span> Xu Qiu Cheng</a>
   <nav class="nav">
-    <a href="#/" data-i18n="works"></a>
-    <a href="#/cv" data-i18n="cv"></a>
-    <a href="#/contact" data-i18n="contact"></a>
+    <a href="#/" data-nav="works" data-i18n="works"></a>
+    <a href="#/cv" data-nav="cv" data-i18n="cv"></a>
+    <a href="#/word" data-nav="word" data-i18n="word"></a>
+    <a href="#/contact" data-nav="contact" data-i18n="contact"></a>
     <span class="lang"><button data-lang="ja" title="日本語">JP</button><button data-lang="en" title="English">EN</button><button data-lang="zh" title="中文">CH</button></span>
   </nav>
 </header>
 <main id="app"></main>
 <footer class="foot">
   <div class="inner">
-    <p class="fname">徐秋成 Xu Qiucheng</p>
     <p class="hint"><span data-i18n="hint"></span> <button id="clear" data-i18n="clear"></button></p>
-    <p class="copy">© 2026 Xu Qiucheng</p>
+    <p class="copy">© 2026 Xu Qiu Cheng</p>
   </div>
 </footer>
 <button id="totop" data-i18n-title="top" aria-label="Back to top"><svg viewBox="0 0 40 30" width="40" height="30"><path d="M1 29 L20 1 L39 29" fill="none" stroke="currentColor" stroke-width="1"/></svg></button>
@@ -35,6 +35,7 @@
 <canvas id="trail" aria-hidden="true"></canvas>
 <script src="data.js"></script>
 <script src="statements.js"></script>
+<script src="words.js"></script>
 <script src="app.js"></script>
 <script src="brush.js"></script>
 </body>

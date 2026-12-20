@@ -3,7 +3,7 @@
 (function(){
   const S = window.SITE, app = document.getElementById('app');
   const UI = {
-    works:{ja:"作品",en:"Works",zh:"作品"}, cv:{ja:"略歴",en:"CV",zh:"履历"}, contact:{ja:"連絡先",en:"Contact",zh:"联系"},
+    works:{ja:"作品",en:"Works",zh:"作品"}, cv:{ja:"略歴",en:"CV",zh:"履历"}, contact:{ja:"連絡先",en:"Contact",zh:"联系"}, word:{ja:"Word",en:"Word",zh:"Word"},
     video:{ja:"映像",en:"Video",zh:"影像"}, images:{ja:"展示風景・画像",en:"Images",zh:"图片"}, info:{ja:"作品情報",en:"Information",zh:"作品信息"},
     year:{ja:"制作年",en:"Year",zh:"年份"}, medium:{ja:"素材・技法",en:"Materials / Medium",zh:"材料 / 媒介"},
     size:{ja:"サイズ・時間",en:"Dimensions / Duration",zh:"尺寸 / 时长"}, ex:{ja:"展示歴",en:"Exhibition History",zh:"展览记录"},
@@ -20,20 +20,26 @@
   const img = f => 'images/' + f;
   const ex = w => S.extra[w.slug] || {};
   const T = w => w.t.ja;
-  const sec = (id,title,body,cls='') => `<section class="sec ${cls}" id="${id}"><h2 class="sec-title">${title}</h2>${body}</section>`;
-  const subnav = (title,items) => `<div class="pagehead">${title?`<h1>${title}</h1>`:''}<nav class="subnav">${items.map(([id,t])=>`<button data-jump="${id}">${t}</button>`).join('')}</nav></div>`;
-
+  // 版式参考 Cargo（cargocollective.com/akisasamoto）：全部居中；首页只有作品小图；略歴、連絡先各自一页；作品页是窄栏，图片竖排
   function home(){
-    const grid = `<ul class="grid">${S.works.map(w=>{
+    return `<ul class="grid home">${S.works.map(w=>{
       const cover=(ex(w).img||[])[0];
       return `<li><a class="card" href="#/work/${w.slug}">
         <div class="ph">${cover?`<img src="${img(cover)}" alt="${esc(T(w))}" loading="lazy">`:''}</div>
-        <p class="cap">${esc(T(w))}, ${w.year}</p></a></li>`}).join('')}</ul>`;
-    const rows=a=>a.map(r=>`<div class="row"><span class="y">${r.y}</span><span>${esc(L(r))}</span></div>`).join('');
-    const cv = `<div class="cv"><h3>${L(UI.bio)}</h3><p class="bio">${esc(L(S.bio))}</p>
-      <h3>${L(UI.edu)}</h3>${rows(S.edu)}<h3>${L(UI.sel)}</h3>${rows(S.cv)}</div>`;
-    return '<div class="homegap"></div>' + sec('works',L(UI.works),grid) + sec('cv',L(UI.cv),cv) + sec('contact',L(UI.contact),contactHTML());
+        <p class="cap">${esc(T(w))}</p></a></li>`}).join('')}</ul>`;
   }
+  function cv(){
+    const rows=a=>a.map(r=>`<div class="row"><span class="y">${r.y}</span><span>${esc(L(r))}</span></div>`).join('');
+    return `<section class="page cv"><h2 class="label">${L(UI.cv)}</h2><p class="bio">${esc(L(S.bio))}</p>
+      <h3>${L(UI.edu)}</h3>${rows(S.edu)}<h3>${L(UI.sel)}</h3>${rows(S.cv)}</section>`;
+  }
+  function word(){
+    const list=(S.words||[]).map(w=>{
+      const body=w.text?LANGS.filter(k=>w.text[k]).map(k=>`<div class="st" lang="${k==='zh'?'zh-Hans':k}">${w.text[k].split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join(''):'';
+      return `<article class="post"><p class="date">${esc(w.date)}</p><h3>${esc(w.title)}</h3>${body}${w.note?`<p class="note">${esc(L(w.note))}</p>`:''}</article>`;}).join('');
+    return `<section class="page words"><h2 class="label">Word</h2>${list}</section>`;
+  }
+  function contact(){ return `<section class="page"><h2 class="label">${L(UI.contact)}</h2>${contactHTML()}</section>`; }
   // 联系方式：邮箱、Instagram 各配一个简洁线性图标
   const ICON={
     mail:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>',
@@ -45,27 +51,26 @@
       ${c.instagram?`<p><a href="https://www.instagram.com/${esc(c.instagram)}/" target="_blank" rel="noopener">${ICON.ig}<span>@${esc(c.instagram)}</span></a></p>`:''}</div>`;
   }
   function work(slug){
-    const w=S.works.find(x=>x.slug===slug); if(!w) return home();
-    const e=ex(w), imgs=e.img||[], parts=[];
-    const firstEx = (w.ex&&w.ex[0]) ? L(w.ex[0]) : '';
-    if(e.video) parts.push(['video',L(UI.video),`<div class="split"><p class="side">${esc(firstEx)}</p>
-      <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${e.video}" title="${esc(T(w))}" loading="lazy" allowfullscreen></iframe></div></div>`]);
-    if(imgs.length) parts.push(['images',L(UI.images),`<ul class="thumbs">${imgs.map((f,i)=>`<li><button data-lb="${i}"><img src="${img(f)}" alt="${esc(T(w))} ${i+1}" loading="lazy"></button></li>`).join('')}</ul>`]);
+    const i=S.works.findIndex(x=>x.slug===slug); if(i<0) return home();
+    const w=S.works[i], e=ex(w), imgs=e.img||[];
+    const prev=S.works[(i-1+S.works.length)%S.works.length], next=S.works[(i+1)%S.works.length];
     const st = e.st ? LANGS.filter(k=>e.st[k]).map(k=>`<div class="st" lang="${k==='zh'?'zh-Hans':k}">${e.st[k].split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join('') : '';
-    const exList = (w.ex||[]).length ? `<ul>${w.ex.map(x=>`<li>${esc(L(x))}</li>`).join('')}</ul>` : `<p>${L(UI.notex)}</p>`;
-    parts.push(['info',L(UI.info),`<div class="info">
-      ${st}
+    const exList = (w.ex||[]).length ? w.ex.map(x=>`<li>${esc(L(x))}</li>`).join('') : `<li>${L(UI.notex)}</li>`;
+    lb.list = imgs.map(img);
+    return `<article class="work">
+      <h1>${esc(T(w))}</h1>
+      <p class="sub">${esc(w.t.en)}</p>
+      <p class="facts">${w.year} · ${esc(L(w.m))}${w.size?` · ${esc(L(w.size))}`:''}</p>
+      ${imgs.map((f,n)=>`<button class="shot" data-lb="${n}"><img src="${img(f)}" alt="${esc(T(w))} ${n+1}" loading="${n?'lazy':'eager'}"></button>`).join('')}
+      ${e.video?`<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${e.video}" title="${esc(T(w))}" loading="lazy" allowfullscreen></iframe></div>`:''}
+      <div class="text">${st}</div>
       <dl class="meta">
-        <dt>${L(UI.year)}</dt><dd>${w.year}</dd>
-        <dt>${L(UI.medium)}</dt><dd>${esc(L(w.m))}</dd>
-        ${w.size?`<dt>${L(UI.size)}</dt><dd>${esc(L(w.size))}</dd>`:''}
-        <dt>${L(UI.ex)}</dt><dd>${exList}</dd>
+        <dt>${L(UI.ex)}</dt><dd><ul>${exList}</ul></dd>
         ${e.credits?`<dt>${L(UI.credits)}</dt><dd>${esc(L(e.credits))}</dd>`:''}
         ${w.photo?`<dt>${L(UI.photo)}</dt><dd>${esc(w.photo)}</dd>`:''}
-      </dl></div>`]);
-    lb.list = imgs.map(img);
-    return subnav(`${esc(T(w))}<span class="en">${esc(w.t.en)}, ${w.year}</span>`, parts.map(p=>[p[0],p[1]]))
-      + parts.map(p=>sec(p[0],p[1],p[2])).join('');
+      </dl>
+      <nav class="pn"><a href="#/work/${prev.slug}">← ${esc(T(prev))}</a><a href="#/">${L(UI.works)}</a><a href="#/work/${next.slug}">${esc(T(next))} →</a></nav>
+    </article>`;
   }
 
   // 图片放大
@@ -75,21 +80,20 @@
   addEventListener('keydown',e=>{ if(lb.el.hidden) return; if(e.key==='Escape') lb.el.hidden=true; if(e.key==='ArrowRight') openLb((lb.i+1)%lb.list.length); if(e.key==='ArrowLeft') openLb((lb.i-1+lb.list.length)%lb.list.length); });
 
   app.addEventListener('click',e=>{
-    const j=e.target.closest('[data-jump]'); if(j){document.getElementById(j.dataset.jump).scrollIntoView({behavior:'smooth'});}
     const b=e.target.closest('[data-lb]'); if(b){openLb(+b.dataset.lb);}
   });
 
   function render(){
     const h=location.hash.replace(/^#\/?/,''), [p,arg]=h.split('/');
-    app.innerHTML = p==='work' ? work(arg) : home();
+    app.innerHTML = p==='work' ? work(arg) : p==='cv' ? cv() : p==='contact' ? contact() : p==='word' ? word() : home();
+    document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===(p==='work'||!p?'works':p)));
     document.documentElement.lang = lang==='zh'?'zh-Hans':lang;
     document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=L(UI[el.dataset.i18n==='hint'&&matchMedia('(hover: none)').matches?'hintTouch':el.dataset.i18n]));
     document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
-    if(p==='cv'||p==='contact') setTimeout(()=>document.getElementById(p)?.scrollIntoView(),0);
     window.dispatchEvent(new CustomEvent('pagechange',{detail:h||'/'}));
   }
   document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('lang',lang)}catch(e){};render();});
   document.getElementById('totop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
-  window.addEventListener('hashchange',()=>{render(); if(!/^#\/?(cv|contact)$/.test(location.hash)) window.scrollTo(0,0);});
+  window.addEventListener('hashchange',()=>{render(); window.scrollTo(0,0);});
   render();
 })();
