@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Word を書く — Xu Qiu Cheng</title>
+<style>
+/* わざと昔のホームページ風：システムフォント、灰色のボタン、青い下線リンク */
+body{background:#fff;color:#000;font:16px/1.6 "Times New Roman","Hiragino Mincho ProN","Yu Mincho","Songti SC",serif;max-width:640px;margin:24px auto;padding:0 14px}
+h1{font-size:22px;font-weight:bold;margin:0 0 4px}
+a{color:#00e}a:visited{color:#551a8b}
+hr{border:0;border-top:1px solid #888;margin:18px 0}
+label{display:block;margin:12px 0 4px;font-weight:bold}
+input[type=text],input[type=password],textarea{width:100%;box-sizing:border-box;font:16px/1.6 "Osaka","MS Gothic",monospace;border:2px inset #ccc;background:#fff;padding:6px}
+textarea{height:260px;resize:vertical}
+button{font:16px "MS UI Gothic",system-ui,sans-serif;background:#ddd;border:2px outset #eee;padding:5px 18px;margin:12px 8px 0 0;cursor:pointer;color:#000}
+button:active{border-style:inset}
+button:disabled{color:#888}
+#status{margin-top:14px;min-height:1.6em}
+.ok{color:#080}.ng{color:#c00}
+.small{font-size:13px;color:#555}
+.entry{margin:14px 0}
+.entry b{display:block}
+.entry p{margin:4px 0;white-space:pre-line}
+.blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+</style>
+</head>
+<body>
+<h1>Word を書く <span class="small">/ 写 Word / write</span></h1>
+<p class="small">→ <a href="/#/word">Word を見る</a>　→ <a href="/">トップへ</a></p>
+<hr>
+
+<!-- 最初だけ：GitHub の鍵（Fine-grained token）を入れる。この端末のブラウザにだけ保存される -->
+<div id="keybox" hidden>
+  <label for="key">鍵（GitHub token）</label>
+  <input type="password" id="key" autocomplete="off" placeholder="github_pat_...">
+  <p class="small">この端末のブラウザにだけ保存されます。ほかの人には見えません。</p>
+  <button id="savekey">鍵を保存</button>
+  <hr>
+</div>
+
+<form id="f">
+  <label for="date">日付</label>
+  <input type="text" id="date">
+  <label for="title">タイトル（なくてもよい）</label>
+  <input type="text" id="title">
+  <label for="body">本文</label>
+  <textarea id="body" placeholder="ここに書く。段落のあいだは一行あける。"></textarea>
+  <button type="submit" id="send">発表する</button>
+  <button type="button" id="clearbtn">消す</button>
+</form>
+<div id="status"></div>
+
+<hr>
+<p><b>最近の Word</b></p>
+<div id="recent" class="small">読み込み中<span class="blink">_</span></div>
+<hr>
+<p class="small">反映まで約1分。<a href="#" id="forget">この端末の鍵を忘れる</a></p>
+
+<script>
+{
+const REPO='XuQiuCheng2/xuqiucheng', FILE='word.md', API=`https://api.github.com/repos/${REPO}/contents/${FILE}`;
+const $=id=>document.getElementById(id), status=(t,c='')=>{$('status').className=c;$('status').textContent=t;};
+const getKey=()=>{try{return localStorage.getItem('xqc_key')||''}catch(e){return ''}};
+const setKey=k=>{try{k?localStorage.setItem('xqc_key',k):localStorage.removeItem('xqc_key')}catch(e){}};
+// UTF-8 <-> base64（日本語・中文を壊さない）
+const b64enc=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(x);};
+const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const today=()=>{const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;};
+// 書きかけは自動保存
+for(const id of ['title','body']){ try{$(id).value=localStorage.getItem('xqc_draft_'+id)||''}catch(e){} $(id).addEventListener('input',()=>{try{localStorage.setItem('xqc_draft_'+id,$(id).value)}catch(e){}}); }
+$('date').value=today();
+function showKeybox(){ $('keybox').hidden=!!getKey(); }
+showKeybox();
+$('savekey').onclick=()=>{const k=$('key').value.trim(); if(!k){status('鍵が空です','ng');return;} setKey(k); $('key').value=''; showKeybox(); status('鍵を保存しました','ok');};
+$('forget').onclick=e=>{e.preventDefault(); setKey(''); showKeybox(); status('この端末の鍵を消しました');};
+$('clearbtn').onclick=()=>{ $('title').value=''; $('body').value=''; for(const id of ['title','body']) try{localStorage.removeItem('xqc_draft_'+id)}catch(e){} };
+
+function parse(md){ return md.split(/^## /m).map(s=>s.trim()).filter(Boolean).map(b=>{const [h,...r]=b.split('\n');return {h:h.trim(),t:r.join('\n').trim()};}); }
+function showRecent(md){
+  const list=parse(md).slice(0,5);
+  const box=$('recent'); box.textContent='';
+  if(!list.length){box.textContent='まだありません';return;}
+  for(const e of list){const d=document.createElement('div');d.className='entry';const b=document.createElement('b');b.textContent=e.h;const p=document.createElement('p');p.textContent=e.t.length>140?e.t.slice(0,140)+'…':e.t;d.append(b,p);box.append(d);}
+}
+fetch('/word.md?'+Date.now()).then(r=>r.ok?r.text():'').then(showRecent).catch(()=>{$('recent').textContent='読み込めませんでした';});
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const key=getKey(); if(!key){showKeybox(); status('先に鍵を入れてください','ng'); return;}
+  const body=$('body').value.trim(); if(!body){status('本文が空です','ng'); return;}
+  const head=[$('date').value.trim(),$('title').value.trim()].filter(Boolean).join(' ')||today();
+  const entry=`## ${head}\n\n${body.replace(/\r\n/g,'\n')}\n`;
+  $('send').disabled=true; status('送信中…');
+  const h={Authorization:'Bearer '+key,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  try{
+    const r=await fetch(API+'?ref=main',{headers:h,cache:'no-store'});
+    if(r.status===401){setKey('');showKeybox();throw new Error('鍵が正しくないか、期限切れです。もう一度入れてください。');}
+    if(!r.ok) throw new Error('読み込み失敗 ('+r.status+')');
+    const cur=await r.json(); const old=b64dec(cur.content||'');
+    const md=entry+'\n'+old;
+    const w=await fetch(API,{method:'PUT',headers:h,body:JSON.stringify({message:'Word: '+head,content:b64enc(md),sha:cur.sha,branch:'main'})});
+    if(w.status===403||w.status===404) throw new Error('この鍵には書き込み権限がありません ('+w.status+')');
+    if(!w.ok) throw new Error('保存失敗 ('+w.status+')');
+    status('発表しました！ 約1分でサイトに出ます。','ok');
+    $('clearbtn').click(); $('date').value=today(); showRecent(md);
+  }catch(err){ status(err.message||'エラー','ng'); }
+  finally{ $('send').disabled=false; }
+});
+}
+</script>
+</body>
+</html>
