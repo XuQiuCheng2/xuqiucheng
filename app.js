@@ -93,6 +93,13 @@
     window.dispatchEvent(new CustomEvent('pagechange',{detail:h||'/'}));
   }
   document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem('lang',lang)}catch(e){};render();});
+  // 菜单按钮：点开 / 再点关闭；点链接、点页面其他地方、按 Esc 都会关上
+  const mb=document.getElementById('menubtn'), menu=document.getElementById('menu');
+  const setMenu=open=>{menu.hidden=!open; mb.setAttribute('aria-expanded',String(open));};
+  mb.onclick=e=>{e.stopPropagation(); setMenu(menu.hidden);};
+  menu.addEventListener('click',e=>{ if(e.target.closest('a')) setMenu(false); });
+  document.addEventListener('click',e=>{ if(!menu.hidden&&!e.target.closest('#menu,#menubtn')) setMenu(false); });
+  addEventListener('keydown',e=>{ if(e.key==='Escape') setMenu(false); });
   document.getElementById('totop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
   window.addEventListener('hashchange',()=>{render(); window.scrollTo(0,0);});
   render();
