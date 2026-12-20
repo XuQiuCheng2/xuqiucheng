@@ -9,7 +9,7 @@
     size:{ja:"サイズ・時間",en:"Dimensions / Duration",zh:"尺寸 / 时长"}, ex:{ja:"展示歴",en:"Exhibition History",zh:"展览记录"},
     notex:{ja:"未発表",en:"Not yet exhibited",zh:"未展出"}, photo:{ja:"撮影",en:"Photo",zh:"摄影"}, credits:{ja:"クレジット",en:"Credits",zh:"制作人员"},
     bio:{ja:"プロフィール",en:"Biography",zh:"简介"}, edu:{ja:"経歴",en:"Background",zh:"经历"}, sel:{ja:"展示・受賞・出演",en:"Exhibitions, Awards & Performances",zh:"展览・获奖・演出"},
-    hint:{ja:"カーソルを動かすと痕跡が残ります。押したままドラッグすると描けます。Delete キーですべて消えます。",en:"Move the cursor to leave traces. Press and drag to paint. Press Delete to clear everything.",zh:"移动鼠标会留下痕迹，按住拖动可以作画。按 Delete 键全部清除。"},
+    hint:{ja:"カーソルを動かすと痕跡が残ります。押したままドラッグすると描けます。Delete キーですべて消えます。",en:"Move the cursor to leave traces. Press and drag to paint. Press Delete to clear everything.",zh:"移动鼠标会留下痕迹，按住拖动可以作画。按 Delete 键全部清除。"}, hintTouch:{ja:"指でなぞると痕跡が残ります。",en:"Swipe to leave traces.",zh:"手指滑动会留下痕迹。"},
     clear:{ja:"絵を消す",en:"Clear painting",zh:"清除绘画"}, top:{ja:"ページの先頭へ",en:"Back to top",zh:"回到顶部"}
   };
   const LANGS=["ja","en","zh"], NAMES={ja:"日本語",en:"English",zh:"中文"};
@@ -83,7 +83,7 @@
     const h=location.hash.replace(/^#\/?/,''), [p,arg]=h.split('/');
     app.innerHTML = p==='work' ? work(arg) : home();
     document.documentElement.lang = lang==='zh'?'zh-Hans':lang;
-    document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=L(UI[el.dataset.i18n]));
+    document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=L(UI[el.dataset.i18n==='hint'&&matchMedia('(hover: none)').matches?'hintTouch':el.dataset.i18n]));
     document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
     if(p==='cv'||p==='contact') setTimeout(()=>document.getElementById(p)?.scrollIntoView(),0);
     window.dispatchEvent(new CustomEvent('pagechange',{detail:h||'/'}));

@@ -67,15 +67,23 @@ const interactive=el=>el.closest('button,input,textarea,select,iframe,video');
       redrawPaint();
       last=p; return;
     }
-    // 停顿后重新移动，或画了一段时间，就换一个随机颜色
-    if(!trailStroke||now-lastMove>350||trailStroke.pts.length>60){
+    addTrail(e.clientX,e.clientY,false);
+  },{passive:true});
+
+  function addTrail(x,y,fresh){
+    const now=performance.now();
+    // 停顿后重新移动、手指重新按下，或画了一段时间，就换一个随机颜色
+    if(fresh||!trailStroke||now-lastMove>350||trailStroke.pts.length>60){
       lastColor=pick(lastColor); trailStroke=newStroke(lastColor,rand(3.5,8)); trailStroke.life=rand(3000,5000); trail.push(trailStroke);
     }
     const prev=trailStroke.pts[trailStroke.pts.length-1];
-    const p={x:e.clientX,y:e.clientY,t:now};
+    const p={x,y,t:now};
     p.p=prev?pressure(Math.hypot(p.x-prev.x,p.y-prev.y)):.6;
     trailStroke.pts.push(p); lastMove=now;
-  },{passive:true});
+  }
+  // 手机：手指滑动（包括滚动页面时）也留下痕迹，不影响正常滚动
+  addEventListener('touchstart',e=>{const t=e.touches[0]; if(t) addTrail(t.clientX,t.clientY,true);},{passive:true});
+  addEventListener('touchmove',e=>{const t=e.touches[0]; if(t) addTrail(t.clientX,t.clientY,false);},{passive:true});
 
   addEventListener('pointerdown',e=>{
     if(e.button!==0||e.pointerType==='touch'||interactive(e.target)) return;
