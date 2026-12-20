@@ -88,6 +88,7 @@ window.SITE = {
     { y: 2023, en: "Tama Art University Graduation Exhibition, Hachioji", ja: "多摩美術大学 卒業制作展、八王子", zh: "多摩美术大学毕业展，八王子" },
     { y: 2023, en: "Arts Council Saitama “Imagining Saitama” open call, 1st place", ja: "アーツカウンシルさいたま「空想するさいたま」公募 第1位", zh: "埼玉艺术委员会「空想するさいたま」公募 第 1 名" },
     { y: 2022, en: "Student Film Festival, Tachikawa, Tokyo", ja: "学生映画祭（東京・立川）", zh: "学生电影节（东京立川）" },
+    { y: 2021, en: "Tamabi Virtual Sculpture Exhibition 2 (online)", ja: "Tamabi バーチャル彫刻展２ Online", zh: "多摩美 虚拟雕塑展 2（线上）" },
     { y: 2021, en: "Tama Art University Alumni Association Scholarship", ja: "多摩美術大学 校友会奨学金", zh: "多摩美术大学校友会奖学金" }
   ],
   contact: { email: "bluedehua@gmail.com", instagram: "bzufr" },
