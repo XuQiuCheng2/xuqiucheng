@@ -16,7 +16,7 @@ ul{list-style:none}
 .logo:hover{color:var(--blue)}
 /* 右上角菜单按钮：点一下才出现导航（参考 Cargo） */
 #menubtn{position:absolute;top:22px;right:28px;width:36px;height:36px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;z-index:65}
-#menubtn span{display:block;width:24px;height:1.5px;background:var(--soft);transition:transform .2s,opacity .2s}
+#menubtn span{display:block;width:24px;height:2px;background:#000;transition:transform .2s,opacity .2s}
 #menubtn:hover span{background:var(--blue)}
 #menubtn[aria-expanded="true"] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
 #menubtn[aria-expanded="true"] span:nth-child(2){opacity:0}
