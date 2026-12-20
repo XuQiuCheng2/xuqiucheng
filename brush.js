@@ -52,7 +52,16 @@
     px.globalCompositeOperation='source-over';
   }
   // 链接上也能画：拖动超过几像素才算作画，并取消这次点击
-const interactive=el=>el.closest('button,input,textarea,select,iframe,video');
+// 文字の上で押したら普通に文字を選べる（コピーできる）。絵を描くのは文字のない場所から
+  const interactive=el=>el.closest('button,input,textarea,select,iframe,video');
+  const onText=(el,x,y)=>{
+    if(!el.closest('p,h1,h2,h3,h4,li,dd,dt,.row,.cap,.sub,.facts,.date')) return false;
+    const r=document.caretRangeFromPoint?document.caretRangeFromPoint(x,y):null;
+    if(!r||r.startContainer.nodeType!==3) return true;
+    const rg=document.createRange(); rg.selectNodeContents(r.startContainer);
+    for(const b of rg.getClientRects()) if(x>=b.left-4&&x<=b.right+4&&y>=b.top-2&&y<=b.bottom+2) return true;
+    return false;
+  };
   let moved=0, suppressClick=false;
   addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false;}},true);
   addEventListener('dragstart',e=>e.preventDefault());
@@ -86,7 +95,7 @@ const interactive=el=>el.closest('button,input,textarea,select,iframe,video');
   addEventListener('touchmove',e=>{const t=e.touches[0]; if(t) addTrail(t.clientX,t.clientY,false);},{passive:true});
 
   addEventListener('pointerdown',e=>{
-    if(e.button!==0||e.pointerType==='touch'||interactive(e.target)) return;
+    if(e.button!==0||e.pointerType==='touch'||interactive(e.target)||onText(e.target,e.clientX,e.clientY)) return;
     down=true; moved=0; suppressClick=false; document.body.classList.add('drawing');
     cur=newStroke(pick(lastColor),rand(6,13)); lastColor=cur.color;
     last={x:e.clientX+scrollX,y:e.clientY+scrollY,p:.8}; cur.pts.push(last); strokes().push(cur);
