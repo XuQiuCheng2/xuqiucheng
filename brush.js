@@ -62,6 +62,31 @@
     for(const b of rg.getClientRects()) if(x>=b.left-4&&x<=b.right+4&&y>=b.top-2&&y<=b.bottom+2) return true;
     return false;
   };
+
+  // 笔触的声音：很轻的「沙沙」白噪音，只有安静时才听得到。浏览器规定要先点一下或按键后才能发声。
+  const SND_MAX={trail:.010,paint:.020};
+  let ac=null,ng=null,nf=null,sndT=0;
+  function initSound(){
+    if(ac){if(ac.state==='suspended')ac.resume();return;}
+    const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+    ac=new C(); const len=ac.sampleRate*2, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+    let b0=0,b1=0,b2=0; // 粉红噪音，比纯白噪音柔和
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.12;}
+    const src=ac.createBufferSource(); src.buffer=buf; src.loop=true;
+    nf=ac.createBiquadFilter(); nf.type='bandpass'; nf.frequency.value=1800; nf.Q.value=.8;
+    ng=ac.createGain(); ng.gain.value=0;
+    src.connect(nf).connect(ng).connect(ac.destination); src.start();
+  }
+  function rustle(v,kind){
+    if(!ac||ac.state!=='running') return;
+    const t=ac.currentTime, k=Math.min(1,v/30);
+    ng.gain.setTargetAtTime(SND_MAX[kind]*(.25+.75*k),t,.03);
+    nf.frequency.setTargetAtTime(1200+k*2400+Math.random()*300,t,.05);
+    clearTimeout(sndT); sndT=setTimeout(()=>ng.gain.setTargetAtTime(0,ac.currentTime,.12),90);
+  }
+  addEventListener('pointerdown',initSound,{passive:true});
+  addEventListener('touchstart',initSound,{passive:true});
+  addEventListener('keydown',initSound);
   let moved=0, suppressClick=false;
   addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false;}},true);
   addEventListener('dragstart',e=>e.preventDefault());
@@ -72,6 +97,7 @@
     if(down&&cur){
       const p={x:e.clientX+scrollX,y:e.clientY+scrollY};
       const v=Math.hypot(p.x-last.x,p.y-last.y); if(v<1.5) return;
+      rustle(v,'paint');
       p.p=pressure(v); cur.pts.push(p); moved+=v; if(moved>6) suppressClick=true;
       redrawPaint();
       last=p; return;
@@ -87,7 +113,8 @@
     }
     const prev=trailStroke.pts[trailStroke.pts.length-1];
     const p={x,y,t:now};
-    p.p=prev?pressure(Math.hypot(p.x-prev.x,p.y-prev.y)):.6;
+    const dv=prev?Math.hypot(p.x-prev.x,p.y-prev.y):0;
+    p.p=prev?pressure(dv):.6; if(dv>0) rustle(dv,'trail');
     trailStroke.pts.push(p); lastMove=now;
   }
   // 手机：手指滑动（包括滚动页面时）也留下痕迹，不影响正常滚动
