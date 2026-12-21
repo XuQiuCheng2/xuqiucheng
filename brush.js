@@ -63,26 +63,36 @@
     return false;
   };
 
-  // 笔触的声音：很轻的「沙沙」白噪音，只有安静时才听得到。浏览器规定要先点一下或按键后才能发声。
-  const SND_MAX={trail:.010,paint:.020};
-  let ac=null,ng=null,nf=null,sndT=0;
+  // 笔触的声音：像油画/丙烯刷子擦过画布的「刷——」声，很轻，只有安静时才听得到。浏览器规定要先点一下或按键后才能发声。
+  const SND_MAX={trail:.007,paint:.013};
+  let ac=null,ng=null,nf=null,bg=null,sndT=0;
   function initSound(){
     if(ac){if(ac.state==='suspended')ac.resume();return;}
     const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
-    ac=new C(); const len=ac.sampleRate*2, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
-    let b0=0,b1=0,b2=0; // 粉红噪音，比纯白噪音柔和
-    for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.12;}
-    const src=ac.createBufferSource(); src.buffer=buf; src.loop=true;
-    nf=ac.createBiquadFilter(); nf.type='bandpass'; nf.frequency.value=1800; nf.Q.value=.8;
+    ac=new C(); const sr=ac.sampleRate, len=sr*3;
+    // 底层：偏低沉的布朗噪音（刷毛和颜料摩擦画布的「沙——」）
+    const b1=ac.createBuffer(1,len,sr), d1=b1.getChannelData(0); let br=0;
+    for(let i=0;i<len;i++){br=(br+.02*(Math.random()*2-1))/1.02; d1[i]=br*3.2;}
+    // 上层：稀疏的细小颗粒（刷毛一根根划过布纹的质感）
+    const b2=ac.createBuffer(1,len,sr), d2=b2.getChannelData(0);
+    for(let i=0;i<len;i++){ if(Math.random()<.004){const a=Math.random()*.6; for(let k=0;k<30&&i+k<len;k++) d2[i+k]+=a*(Math.random()*2-1)*Math.exp(-k/6);} }
+    const loop=b=>{const s=ac.createBufferSource(); s.buffer=b; s.loop=true; s.start(); return s;};
+    nf=ac.createBiquadFilter(); nf.type='lowpass'; nf.frequency.value=900; nf.Q.value=.5;
+    const hf=ac.createBiquadFilter(); hf.type='highpass'; hf.frequency.value=120;
+    const gf=ac.createBiquadFilter(); gf.type='bandpass'; gf.frequency.value=2200; gf.Q.value=.6;
+    bg=ac.createGain(); bg.gain.value=.25;
     ng=ac.createGain(); ng.gain.value=0;
-    src.connect(nf).connect(ng).connect(ac.destination); src.start();
+    loop(b1).connect(hf).connect(nf).connect(ng);
+    loop(b2).connect(gf).connect(bg).connect(ng);
+    ng.connect(ac.destination);
   }
   function rustle(v,kind){
     if(!ac||ac.state!=='running') return;
     const t=ac.currentTime, k=Math.min(1,v/30);
-    ng.gain.setTargetAtTime(SND_MAX[kind]*(.25+.75*k),t,.03);
-    nf.frequency.setTargetAtTime(1200+k*2400+Math.random()*300,t,.05);
-    clearTimeout(sndT); sndT=setTimeout(()=>ng.gain.setTargetAtTime(0,ac.currentTime,.12),90);
+    ng.gain.setTargetAtTime(SND_MAX[kind]*(.35+.65*k),t,.07);
+    nf.frequency.setTargetAtTime(500+k*1300+Math.random()*150,t,.1);
+    bg.gain.setTargetAtTime(.15+k*.3,t,.1);
+    clearTimeout(sndT); sndT=setTimeout(()=>ng.gain.setTargetAtTime(0,ac.currentTime,.22),110);
   }
   addEventListener('pointerdown',initSound,{passive:true});
   addEventListener('touchstart',initSound,{passive:true});
