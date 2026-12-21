@@ -65,7 +65,7 @@
 
   // 笔触的声音：湿润、流畅的颜料声（原创合成）——黏稠的「咻——」，不加气泡声。
   // 很轻，只有安静时才听得到。浏览器规定要先点一下或按键后才能发声。
-  const SND_MAX={trail:.010,paint:.020};
+  const SND_MAX={trail:.004,paint:.007};
   let ac=null,ng=null,nf=null,out=null,sndT=0;
   function initSound(){
     if(ac){if(ac.state==='suspended')ac.resume();return;}
@@ -75,7 +75,7 @@
     for(let i=0;i<len;i++){br=(br+.04*(Math.random()*2-1))/1.04; d[i]=br*2.5;}
     const src=ac.createBufferSource(); src.buffer=b; src.loop=true; src.start();
     // 带共鸣的滤波器随速度滑动 → 像液体在流动的「wah」质感
-    nf=ac.createBiquadFilter(); nf.type='bandpass'; nf.frequency.value=500; nf.Q.value=3.5;
+    nf=ac.createBiquadFilter(); nf.type='bandpass'; nf.frequency.value=500; nf.Q.value=2;
     // 缓慢晃动，让声音像黏稠液体一样有起伏
     const lfo=ac.createOscillator(), lg=ac.createGain(); lfo.frequency.value=5.5; lg.gain.value=120; lfo.connect(lg).connect(nf.frequency); lfo.start();
     ng=ac.createGain(); ng.gain.value=0;
