@@ -19,7 +19,7 @@ window.SITE = {
       ex: [{ en: "2023–24 — Tokyo University of the Arts ART FES (online), Honorable Mention", ja: "2023–24年 東京藝術大学 ARTFES（オンライン）佳作", zh: "2023–24 东京艺术大学 ARTFES（线上）佳作" }],
       photo: "", img: [] },
     { id: "2024-002", year: 2024, slug: "dreaming-saitama",
-      t: { en: "Dreaming Saitama, Tentatively", ja: "夢をみる、さいたま、仮に", zh: "做梦，埼玉，姑且" },
+      t: { en: "Dreaming Saitama, Tentatively", ja: "夢をみる、さいたま、仮に", zh: "埼玉一梦，暂且" },
       m: { en: "VR; Unity, Blender", ja: "VR；Unity、Blender", zh: "VR；Unity、Blender" },
       ex: [
         { en: "2023 — Arts Council Saitama “Imagining Saitama” open call, 1st place (work plan)", ja: "2023年度 アーツカウンシルさいたま「空想するさいたま」公募 作品プラン第1位", zh: "2023 年度 埼玉艺术委员会「空想するさいたま」公募 作品方案第 1 名" },
