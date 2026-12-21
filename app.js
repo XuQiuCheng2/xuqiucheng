@@ -19,7 +19,7 @@
   const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const img = f => 'images/' + f;
   const ex = w => S.extra[w.slug] || {};
-  const T = w => w.t.ja;
+  const T = w => L(w.t);
   // 版式参考 Cargo（cargocollective.com/akisasamoto）：全部居中；首页只有作品小图；略歴、連絡先各自一页；作品页是窄栏，图片竖排
   function home(){
     return `<ul class="grid home">${S.works.map(w=>{
@@ -71,7 +71,7 @@
     lb.list = imgs.map(img);
     return `<article class="work">
       <h1>${esc(T(w))}</h1>
-      <p class="sub">${esc(w.t.en)}</p>
+      <p class="sub">${esc(lang==='ja'?w.t.en:w.t.ja)}</p>
       <p class="facts">${w.year} · ${esc(L(w.m))}${w.size?` · ${esc(L(w.size))}`:''}</p>
       ${imgs.map((f,n)=>`<button class="shot" data-lb="${n}"><img src="${img(f)}" alt="${esc(T(w))} ${n+1}" loading="${n?'lazy':'eager'}"></button>`).join('')}
       ${e.video?`<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${e.video}" title="${esc(T(w))}" loading="lazy" allowfullscreen></iframe></div>`:''}
