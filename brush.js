@@ -63,36 +63,39 @@
     return false;
   };
 
-  // 笔触的声音：像油画/丙烯刷子擦过画布的「刷——」声，很轻，只有安静时才听得到。浏览器规定要先点一下或按键后才能发声。
-  const SND_MAX={trail:.007,paint:.013};
-  let ac=null,ng=null,nf=null,bg=null,sndT=0;
+  // 笔触的声音：湿润、流畅的颜料声（原创合成）——黏稠的「咻——」加上偶尔冒出的小气泡「啵」。
+  // 很轻，只有安静时才听得到。浏览器规定要先点一下或按键后才能发声。
+  const SND_MAX={trail:.010,paint:.020};
+  let ac=null,ng=null,nf=null,out=null,sndT=0,dist=0;
   function initSound(){
     if(ac){if(ac.state==='suspended')ac.resume();return;}
     const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
     ac=new C(); const sr=ac.sampleRate, len=sr*3;
-    // 底层：偏低沉的布朗噪音（刷毛和颜料摩擦画布的「沙——」）
-    const b1=ac.createBuffer(1,len,sr), d1=b1.getChannelData(0); let br=0;
-    for(let i=0;i<len;i++){br=(br+.02*(Math.random()*2-1))/1.02; d1[i]=br*3.2;}
-    // 上层：稀疏的细小颗粒（刷毛一根根划过布纹的质感）
-    const b2=ac.createBuffer(1,len,sr), d2=b2.getChannelData(0);
-    for(let i=0;i<len;i++){ if(Math.random()<.004){const a=Math.random()*.6; for(let k=0;k<30&&i+k<len;k++) d2[i+k]+=a*(Math.random()*2-1)*Math.exp(-k/6);} }
-    const loop=b=>{const s=ac.createBufferSource(); s.buffer=b; s.loop=true; s.start(); return s;};
-    nf=ac.createBiquadFilter(); nf.type='lowpass'; nf.frequency.value=900; nf.Q.value=.5;
-    const hf=ac.createBiquadFilter(); hf.type='highpass'; hf.frequency.value=120;
-    const gf=ac.createBiquadFilter(); gf.type='bandpass'; gf.frequency.value=2200; gf.Q.value=.6;
-    bg=ac.createGain(); bg.gain.value=.25;
+    const b=ac.createBuffer(1,len,sr), d=b.getChannelData(0); let br=0;
+    for(let i=0;i<len;i++){br=(br+.04*(Math.random()*2-1))/1.04; d[i]=br*2.5;}
+    const src=ac.createBufferSource(); src.buffer=b; src.loop=true; src.start();
+    // 带共鸣的滤波器随速度滑动 → 像液体在流动的「wah」质感
+    nf=ac.createBiquadFilter(); nf.type='bandpass'; nf.frequency.value=500; nf.Q.value=3.5;
+    // 缓慢晃动，让声音像黏稠液体一样有起伏
+    const lfo=ac.createOscillator(), lg=ac.createGain(); lfo.frequency.value=5.5; lg.gain.value=120; lfo.connect(lg).connect(nf.frequency); lfo.start();
     ng=ac.createGain(); ng.gain.value=0;
-    loop(b1).connect(hf).connect(nf).connect(ng);
-    loop(b2).connect(gf).connect(bg).connect(ng);
-    ng.connect(ac.destination);
+    out=ac.createGain(); out.gain.value=1; out.connect(ac.destination);
+    src.connect(nf).connect(ng).connect(out);
+  }
+  function blob(kind){ // 小气泡：音高快速上滑的短促正弦
+    const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain(), f=rand(260,520);
+    o.type='sine'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*rand(1.8,2.6),t+.07);
+    const a=SND_MAX[kind]*rand(.6,1.1);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(a,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+.11);
+    o.connect(g).connect(out); o.start(t); o.stop(t+.13);
   }
   function rustle(v,kind){
     if(!ac||ac.state!=='running') return;
     const t=ac.currentTime, k=Math.min(1,v/30);
-    ng.gain.setTargetAtTime(SND_MAX[kind]*(.35+.65*k),t,.07);
-    nf.frequency.setTargetAtTime(500+k*1300+Math.random()*150,t,.1);
-    bg.gain.setTargetAtTime(.15+k*.3,t,.1);
-    clearTimeout(sndT); sndT=setTimeout(()=>ng.gain.setTargetAtTime(0,ac.currentTime,.22),110);
+    ng.gain.setTargetAtTime(SND_MAX[kind]*1.6*(.35+.65*k),t,.06);
+    nf.frequency.setTargetAtTime(320+k*900,t,.12);
+    dist+=v; if(dist>rand(90,220)){dist=0; if(Math.random()<.75) blob(kind);}
+    clearTimeout(sndT); sndT=setTimeout(()=>ng.gain.setTargetAtTime(0,ac.currentTime,.2),110);
   }
   addEventListener('pointerdown',initSound,{passive:true});
   addEventListener('touchstart',initSound,{passive:true});
