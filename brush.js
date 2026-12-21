@@ -63,10 +63,10 @@
     return false;
   };
 
-  // 笔触的声音：湿润、流畅的颜料声（原创合成）——黏稠的「咻——」加上偶尔冒出的小气泡「啵」。
+  // 笔触的声音：湿润、流畅的颜料声（原创合成）——黏稠的「咻——」，不加气泡声。
   // 很轻，只有安静时才听得到。浏览器规定要先点一下或按键后才能发声。
   const SND_MAX={trail:.010,paint:.020};
-  let ac=null,ng=null,nf=null,out=null,sndT=0,dist=0;
+  let ac=null,ng=null,nf=null,out=null,sndT=0;
   function initSound(){
     if(ac){if(ac.state==='suspended')ac.resume();return;}
     const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
@@ -82,19 +82,11 @@
     out=ac.createGain(); out.gain.value=1; out.connect(ac.destination);
     src.connect(nf).connect(ng).connect(out);
   }
-  function blob(kind){ // 小气泡：音高快速上滑的短促正弦
-    const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain(), f=rand(260,520);
-    o.type='sine'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*rand(1.8,2.6),t+.07);
-    const a=SND_MAX[kind]*rand(.6,1.1);
-    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(a,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+.11);
-    o.connect(g).connect(out); o.start(t); o.stop(t+.13);
-  }
   function rustle(v,kind){
     if(!ac||ac.state!=='running') return;
     const t=ac.currentTime, k=Math.min(1,v/30);
     ng.gain.setTargetAtTime(SND_MAX[kind]*1.6*(.35+.65*k),t,.06);
     nf.frequency.setTargetAtTime(320+k*900,t,.12);
-    dist+=v; if(dist>rand(90,220)){dist=0; if(Math.random()<.75) blob(kind);}
     clearTimeout(sndT); sndT=setTimeout(()=>ng.gain.setTargetAtTime(0,ac.currentTime,.2),110);
   }
   addEventListener('pointerdown',initSound,{passive:true});
